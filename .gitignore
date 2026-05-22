@@ -1,0 +1,30 @@
+# GitHub
+
+# Claude Code
+.claude/
+
+# Environment
+.env
+.env.local
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Build outputs
+dist/
+build/
+
+# Temporary
+tmp/
+temp/
+*.tmp
