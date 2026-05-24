@@ -1,6 +1,6 @@
-# copilot-agent-architect
+# The Copilot Studio Agent Architect Assistant
 
-一个企业级 Copilot Studio 代理解决方案架构师代理，用于发现 AI 自动化机会、识别合适的 Copilot Studio 用例、分析代理流程、识别治理风险，并生成结构化的实施蓝图。
+一个企业级解决方案架构师代理，用于发现 AI 自动化机会、识别合适的 Copilot Studio 用例、分析代理流程、识别治理风险，并生成结构化的实施蓝图。
 
 ## 项目愿景
 
@@ -16,7 +16,7 @@
 
 ---
 
-## 核心原则
+## ◈ 核心原则
 
 ### 工作流优先设计
 
@@ -56,22 +56,25 @@
 
 ---
 
-## 仓库结构
+## ◈ 仓库结构
 
 ```
 copilot-agent-architect/
 ├── README.md              # 本文件
 ├── AGENTS.md              # 主代理规范
+├── AGENTS.zh.md           # 中文代理规范
+├── DOCUMENTATION_INDEX.md # 官方文档索引
 ├── CLAUDE.md              # Claude Code 指南
 ├── setup/                 # Copilot Studio 代理配置
 │   ├── 01-agent-overview.md
-│   ├── 02-instructions.md
-│   ├── 03-generative-ai.md
-│   ├── 04-knowledge.md
-│   ├── 05-variables.md
-│   ├── 06-topics.md
-│   ├── 07-security-governance.md
-│   └── 08-testing-publishing.md
+│   ├── 02-knowledge.md
+│   ├── 03-tools.md
+│   ├── 04-agents.md
+│   ├── 05-topics.md
+│   ├── 06-activity.md
+│   ├── 07-evaluation.md
+│   ├── 08-analytics.md
+│   └── 09-channels.md
 ├── topics/                # 对话流程规范
 │   ├── workflow-discovery.md
 │   ├── governance-review.md
@@ -103,7 +106,7 @@ copilot-agent-architect/
 
 ---
 
-## 代理能力
+## ◈ 代理能力
 
 ### 支持的工作流分析能力
 
@@ -129,7 +132,7 @@ copilot-agent-architect/
 
 ---
 
-## 工作流发现生命周期
+## ◈ 工作流发现生命周期
 
 ```
 用户请求
@@ -170,7 +173,7 @@ copilot-agent-architect/
 
 ---
 
-## 示例用例
+## ◈ 示例用例
 
 ### 采购审批工作流
 
@@ -210,7 +213,7 @@ copilot-agent-architect/
 
 ---
 
-## 未来路线图
+## ◈ 未来路线图
 
 | 功能 | 状态 | 描述 |
 |---------|--------|-------------|
@@ -221,7 +224,7 @@ copilot-agent-architect/
 
 ---
 
-## 快速开始
+## ◈ 快速开始
 
 1. **阅读 AGENTS.md** 了解完整的代理行为规范
 2. **查看 examples/** 了解输入/输出模式

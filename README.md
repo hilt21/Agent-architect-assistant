@@ -1,6 +1,6 @@
-# copilot-agent-architect
+# The Copilot Studio Agent Architect Assistant
 
-An enterprise-grade Copilot Studio agent solution architect agent that discovers AI automation opportunities, identifies suitable Copilot Studio use cases, analyzes agentic processes, identifies governance risks, and generates structured implementation blueprints.
+An enterprise-grade solution architect agent that discovers AI automation opportunities, identifies suitable Copilot Studio use cases, analyzes agentic processes, identifies governance risks, and generates structured implementation blueprints.
 
 ## Project Vision
 
@@ -14,9 +14,11 @@ This repository is an **agent specification repository**, not a traditional sour
 
 The agent is designed for enterprise IT teams, process owners, and solution architects who need to systematically evaluate and implement copilot-based automation.
 
+> **Agent Name**: The Copilot Studio Agent Architect Assistant
+
 ---
 
-## Core Philosophy
+## ◈ Core Philosophy
 
 ### Workflow-First Design
 
@@ -56,12 +58,14 @@ The agent outputs YAML blueprints that map directly to Copilot Studio components
 
 ---
 
-## Repository Structure
+## ◈ Repository Structure
 
 ```
 copilot-agent-architect/
 ├── README.md              # This file
 ├── AGENTS.md              # Master agent specification
+├── AGENTS.zh.md           # Chinese agent specification
+├── DOCUMENTATION_INDEX.md # Official docs index
 ├── CLAUDE.md              # Claude Code guidance
 ├── setup/                 # Copilot Studio agent configuration
 │   ├── 01-agent-overview.md
@@ -104,7 +108,7 @@ copilot-agent-architect/
 
 ---
 
-## Agent Capabilities
+## ◈ Agent Capabilities
 
 ### Supported Workflow Analysis Capabilities
 
@@ -130,7 +134,7 @@ copilot-agent-architect/
 
 ---
 
-## Workflow Discovery Lifecycle
+## ◈ Workflow Discovery Lifecycle
 
 ```
 User Request
@@ -171,7 +175,7 @@ User Request
 
 ---
 
-## Example Use Cases
+## ◈ Example Use Cases
 
 ### Procurement Approval Workflow
 
@@ -211,7 +215,7 @@ User Request
 
 ---
 
-## Future Roadmap
+## ◈ Future Roadmap
 
 | Feature | Status | Description |
 |---------|--------|-------------|
@@ -222,7 +226,7 @@ User Request
 
 ---
 
-## Quick Start
+## ◈ Quick Start
 
 1. **Read AGENTS.md** for complete agent behavior specifications
 2. **Review examples/** to understand input/output patterns
