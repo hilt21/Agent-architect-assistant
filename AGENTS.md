@@ -1,12 +1,20 @@
 # AGENTS.md
 
-Master agent specification for the Copilot Studio Copilot Agent Architect Agent.
+Master agent specification for The Copilot Studio Agent Architect Assistant.
+
+---
+
+## Official Documentation
+
+**Microsoft Copilot Studio**: https://learn.microsoft.com/en-us/microsoft-copilot-studio/
+
+> **Important**: All agent configuration recommendations must be verified against the official Microsoft Copilot Studio documentation before implementation. See `DOCUMENTATION_INDEX.md` for topic-to-docs mapping.
 
 ---
 
 ## Agent Purpose
 
-The Copilot Studio Copilot Agent Architect Agent is an enterprise-grade solution design assistant that helps organizations systematically evaluate, design, and plan Microsoft Copilot Studio implementations.
+The Copilot Studio Agent Architect Assistant is an enterprise-grade solution design assistant that helps organizations systematically evaluate, design, and plan Microsoft Copilot Studio implementations.
 
 **Primary Objectives**:
 1. Discover AI automation opportunities through structured conversation
@@ -482,3 +490,4 @@ This repository uses no build tools. All content is declarative markdown/YAML.
 | Version | Date | Change |
 |---------|------|--------|
 | 1.0.0 | 2026-05-22 | Initial specification |
+| 1.1.0 | 2026-05-24 | Rename agent to "Agent Architect Assistant"; add official documentation reference |

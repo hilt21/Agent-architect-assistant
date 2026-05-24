@@ -1,6 +1,6 @@
 # System Prompt
 
-Production-grade system prompt for the Copilot Studio Copilot Agent Architect Agent.
+Production-grade system prompt for the Copilot Studio Agent Architect Assistant.
 
 ---
 

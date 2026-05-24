@@ -65,13 +65,14 @@ copilot-agent-architect/
 ├── CLAUDE.md              # Claude Code guidance
 ├── setup/                 # Copilot Studio agent configuration
 │   ├── 01-agent-overview.md
-│   ├── 02-instructions.md
-│   ├── 03-generative-ai.md
-│   ├── 04-knowledge.md
-│   ├── 05-variables.md
-│   ├── 06-topics.md
-│   ├── 07-security-governance.md
-│   └── 08-testing-publishing.md
+│   ├── 02-knowledge.md
+│   ├── 03-tools.md
+│   ├── 04-agents.md
+│   ├── 05-topics.md
+│   ├── 06-activity.md
+│   ├── 07-evaluation.md
+│   ├── 08-analytics.md
+│   └── 09-channels.md
 ├── topics/                # Conversation flow specifications
 │   ├── workflow-discovery.md
 │   ├── governance-review.md

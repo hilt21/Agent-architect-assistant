@@ -1,12 +1,20 @@
-# Testing and Publishing Configuration
+# Evaluation Configuration
 
 ## Purpose
 
-Configure testing requirements and publishing process for agent updates.
+Configure how the agent is evaluated for quality, accuracy, and effectiveness. Define test cases, scoring criteria, and success thresholds.
+
+## Microsoft Copilot Studio Evaluation Page
+
+The Evaluation page in Copilot Studio provides tools to:
+- Create and run test cases
+- Score agent responses
+- Track performance over time
+- Identify failure modes
 
 ## Configuration
 
-### Testing Requirements
+### Test Case Design
 
 | Test Type | When Required | Criteria |
 |-----------|--------------|----------|
@@ -26,28 +34,22 @@ Configure testing requirements and publishing process for agent updates.
 | Pre-publish | Full test suite | 90% average |
 ```
 
-### Publishing Process
+### Test Case Schema
 
-```markdown
-1. Authoring:
-   - Edit topic specification or prompt
-   - Document change rationale
-
-2. Testing:
-   - Run unit tests
-   - Run integration tests
-   - Score with evaluation rubric
-
-3. Review:
-   - Solution architect review
-   - Governance review (if applicable)
-   - Platform team approval
-
-4. Publishing:
-   - Merge to main branch
-   - Deploy to staging
-   - Smoke test
-   - Promote to production
+```yaml
+test_case:
+  id: string
+  category: workflow_discovery|governance|blueprint|implementation
+  description: string
+  user_input: string
+  expected_response:
+    type: blueprint|governance_warning|question|escalation
+    fields:
+      - field_name
+      - expected_value
+  pass_criteria:
+    - criterion: string
+      weight: float
 ```
 
 ---
@@ -60,7 +62,7 @@ Agent behavior changes over time as:
 - Evaluation reveals weaknesses
 - Enterprise requirements evolve
 
-Without rigorous testing, changes may:
+Without rigorous evaluation, changes may:
 - Introduce regressions
 - Degrade conversation quality
 - Remove intended behaviors
@@ -93,7 +95,7 @@ Without rigorous testing, changes may:
 ## Recommended Defaults
 
 ```yaml
-testing_publishing:
+evaluation:
   test_types:
     unit: required
     integration: required
@@ -104,20 +106,16 @@ testing_publishing:
     integration: "100%"
     evaluation: "80%"
     regression: "90%"
-  publishing_process:
-    steps:
-      - authoring
-      - testing
-      - review
-      - staging_deployment
-      - smoke_test
-      - production_promotion
-    approval_required:
-      - solution_architect
-      - platform_team
-    rollback_available: true
   evaluation_schedule:
     weekly_sessions: 10
     monthly_sessions: 50
     pass_threshold: "80%"
 ```
+
+---
+
+## Version History
+
+| Version | Date | Change |
+|---------|------|--------|
+| 1.0.0 | 2026-05-23 | Renamed from Testing and Publishing to align with Evaluation page |

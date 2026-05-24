@@ -1,6 +1,6 @@
 # Test Cases
 
-Evaluation test cases for the Copilot Studio Copilot Agent Architect Agent.
+Evaluation test cases for the Copilot Studio Agent Architect Assistant.
 
 ---
 
