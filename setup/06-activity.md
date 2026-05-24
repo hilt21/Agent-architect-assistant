@@ -2,42 +2,31 @@
 
 ## Purpose
 
-Configure how the agent's conversation activity is tracked, monitored, and analyzed during runtime.
+Configure how conversation activity is tracked, monitored, and analyzed during runtime.
 
-## Activity Monitoring Overview
+---
 
-### What Activity Tracks
+## Activity Tracking
 
 | Metric | Description | Use Case |
 |--------|-------------|----------|
-| **Conversation starts** | When users initiate sessions | Volume monitoring |
-| **Topic triggers** | Which topics activate and when | Coverage analysis |
+| **Conversation starts** | Session initiations | Volume monitoring |
+| **Topic triggers** | Topics activated and when | Coverage analysis |
 | **Message exchange** | Turns per conversation | Engagement measurement |
 | **Session outcomes** | Resolved, abandoned, escalated | Quality assessment |
 | **User reactions** | Thumbs up/down feedback | Satisfaction tracking |
 
-### Activity Map (Generative Orchestration)
-
-For agents using generative orchestration, the **activity map** shows:
-- Which topics, tools, and knowledge were selected
-- The reasoning path for agent decisions
-- How responses were synthesized
-
-This helps understand how the agent handles multi-intent queries.
-
 ---
 
-## Session State Tracking
-
-### Session States
+## Session States
 
 | State | Description | Transition |
 |-------|-------------|------------|
-| **Unengaged** | Initial state, conversation started | → Engaged when topic triggered |
-| **Engaged** | Custom topic or system topic active | → Resolved, Abandoned, Escalated |
-| **Resolved** | Conversation completed successfully | End state |
+| **Unengaged** | Initial state | → Engaged when topic triggered |
+| **Engaged** | Custom or system topic active | → Resolved, Abandoned, Escalated |
+| **Resolved** | Completed successfully | End state |
 | **Abandoned** | User left without resolution | End state |
-| **Escalated** | Transferred to human or other agent | End state |
+| **Escalated** | Transferred to human/other agent | End state |
 
 ### System Topics That Trigger Engagement
 
@@ -51,37 +40,47 @@ This helps understand how the agent handles multi-intent queries.
 
 ### Reaction Buttons
 
-Users can provide feedback on any message via:
-- 👍 Thumbs up (positive)
-- 👎 Thumbs down (negative)
+| Reaction | Meaning |
+|----------|---------|
+| 👍 Thumbs up | Positive feedback |
+| 👎 Thumbs down | Negative feedback |
 
-### Follow-up Comments
+### Follow-up Prompts
 
-When a reaction is given, prompt for detailed feedback:
+When reaction is given:
 ```
 "It looks like there was an issue. Please share more details so we can improve."
 ```
 
-### Feedback Review
+### Feedback Retention
 
-| Feedback Type | Where to View | Retention |
-|---------------|--------------|-----------|
+| Type | Where to View | Retention |
+|------|--------------|-----------|
 | **Reactions** | Analytics tab | 28 days |
 | **Comments** | Analytics tab | 28 days |
 | **Transcripts** | Export on demand | Per policy |
 
 ---
 
-## Activity Data for Agent Architect
+## Activity Map (Generative Orchestration)
 
-### Key Metrics to Track
+For generative orchestration agents, the activity map shows:
+- Which topics, tools, and knowledge were selected
+- Reasoning path for agent decisions
+- How responses were synthesized
 
-| Metric | Purpose | Target |
-|--------|---------|--------|
-| **Blueprint completion rate** | How many discoveries lead to blueprints | > 80% |
-| **Governance flag rate** | Percentage requiring governance review | Variable |
-| **Average session length** | Turns per workflow discovery | 15-30 turns |
-| **Escalation rate** | Sessions requiring human help | < 10% |
+This helps understand multi-intent query handling.
+
+---
+
+## Custom Metrics for Agent Architect
+
+| Metric | Type | Target | Purpose |
+|--------|------|--------|---------|
+| **Blueprint completion rate** | gauge | > 80% | Discovery to blueprint ratio |
+| **Governance flag rate** | gauge | Variable | Sessions requiring governance review |
+| **Average session length** | gauge | 15-30 turns | Workflow discovery efficiency |
+| **Escalation rate** | gauge | < 10% | Sessions requiring human help |
 
 ### Custom Activity Variables
 
@@ -104,40 +103,9 @@ activity:
 
 ---
 
-## Enterprise Considerations
+## Version History
 
-| Consideration | Implication |
-|---------------|-------------|
-| **Privacy** | Conversation transcripts contain sensitive data |
-| **Retention** | Define how long to keep activity data |
-| **Access control** | Limit who can view full transcripts |
-| **GDPR** | User consent may be required for tracking |
-
----
-
-## Common Failure Modes
-
-| Failure Mode | Root Cause | Prevention |
-|--------------|-----------|------------|
-| Low engagement rate | Topic coverage gaps | Add topics for common queries |
-| High abandonment | Unclear agent capabilities | Improve greeting and instructions |
-| Missing reaction data | Feedback not prompted | Ask for feedback after key moments |
-
----
-
-## Recommended Defaults
-
-```yaml
-activity:
-  session_tracking: true
-  topic_trigger_logging: true
-  message_logging: true
-  outcome_tracking: true
-  reaction_collection: true
-  comment_prompts: true
-  activity_map_enabled: true  # For generative orchestration
-  custom_metrics:
-    workflows_discovered: true
-    blueprints_generated: true
-    governance_escalations: true
-```
+| Version | Date | Change |
+|---------|------|--------|
+| 1.1.0 | 2026-05-24 | Reformat with result-first configuration items |
+| 1.0.0 | 2026-05-23 | Initial version |

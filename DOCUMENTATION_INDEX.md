@@ -69,6 +69,14 @@ Structure mirrors the official documentation navigation at https://learn.microso
 | Add a child agent | https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-agent-child-agent |
 | Connect to an existing Copilot Studio agent | https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-agent-copilot-studio-agent |
 
+### Configuration Topics Not Shown on Main Page
+| Topic | Official Doc URL |
+|-------|-----------------|
+| Write agent instructions in [Agent Overview](setup/01-agent-overview.md#4-instructions-card--most-critical) | https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-instructions |
+| Trigger types overview in [Agent Overview](setup/01-agent-overview.md#7-triggers-card) | https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-triggers-about |
+| Event triggers in [Agent Overview](setup/01-agent-overview.md#7-triggers-card) | https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-trigger-event |
+| Suggested prompts in [Agent Overview](setup/01-agent-overview.md#10-suggested-prompts-card) | https://learn.microsoft.com/en-us/microsoft-copilot-studio/configure-starter-prompts |
+
 ---
 
 ## Test, evaluate, administer, and analyze
@@ -189,4 +197,5 @@ grep -iE '(example\.com|TODO|PLACEHOLDER)' DOCUMENTATION_INDEX.md && echo "FOUND
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.1.0 | 2026-05-24 | Add "Configuration Topics Not Shown on Main Page" section after Add other agents |
 | 1.0.0 | 2026-05-24 | Initial index aligned with official Microsoft Copilot Studio documentation structure |

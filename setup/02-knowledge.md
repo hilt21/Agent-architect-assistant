@@ -2,11 +2,11 @@
 
 ## Purpose
 
-Configure what knowledge sources the agent uses and how knowledge is structured.
+Configure knowledge sources and loading strategy for the agent. Knowledge determines what information the agent can draw upon during conversations.
 
-## Configuration
+---
 
-### Knowledge Sources
+## Knowledge Sources Configuration
 
 | Source | Status | Content |
 |--------|--------|---------|
@@ -14,59 +14,54 @@ Configure what knowledge sources the agent uses and how knowledge is structured.
 | **Topic Specifications** | Active | `topics/*.md` |
 | **Blueprint Schemas** | Active | `prompts/blueprint-schema.md` |
 | **Example Workflows** | Active | `examples/*.md` |
-| **Evaluation Criteria** | Active (Internal) | `evaluations/*.md` |
-| **Enterprise Systems Database** | Not Connected | Would require enterprise integration |
-
-### Knowledge Loading Strategy
-
-```markdown
-1. At session start:
-   - Load system prompt
-   - Load topic specifications for active topics
-
-2. At topic activation:
-   - Load topic-specific knowledge
-   - Load example workflows for context
-   - Load relevant blueprint schemas
-
-3. During conversation:
-   - Reference loaded knowledge only
-   - Flag when information is not in loaded knowledge
-   - Do not access external sources
-```
+| **Evaluation Criteria** | Active | `evaluations/*.md` |
+| **Enterprise Systems** | Not Connected | Requires enterprise integration |
 
 ---
 
-## Why This Matters
+## Knowledge Loading Strategy
 
-The agent's knowledge is deliberately scoped to this repository. This ensures:
-- **Consistency**: All recommendations follow the same principles
-- **Auditability**: Knowledge sources are version-controlled
-- **Predictability**: Users can verify agent knowledge by reviewing repository
-- **Safety**: No uncontrolled external knowledge contaminates recommendations
+### Phase 1: Session Start
 
-Enterprise systems knowledge is NOT included because:
-1. Enterprise systems vary widely between organizations
-2. System capabilities change frequently
-3. Integration readiness requires organization-specific assessment
+| Load | Content |
+|------|---------|
+| System prompt | `prompts/system-prompt.md` |
+| Topic specifications | Active topics for this session |
+
+### Phase 2: Topic Activation
+
+| Load | Content |
+|------|---------|
+| Topic-specific knowledge | Current topic's behavior spec |
+| Example workflows | Relevant prior art for context |
+| Blueprint schemas | Output format for generation |
+
+### Phase 3: During Conversation
+
+| Action | Behavior |
+|--------|----------|
+| Reference loaded knowledge | Only use loaded sources |
+| Flag unknown information | "I do not have information about X" |
+| No external access | Web search disabled by default |
 
 ---
 
-## Enterprise Considerations
+## Agent Architect Knowledge Configuration
 
-| Consideration | Implication |
-|----------------|-------------|
-| **Knowledge completeness** | Agent may not know all enterprise systems |
-| **Knowledge currency** | Repository must be updated when Copilot Studio evolves |
-| **Knowledge access** | Users should understand what agent knows and does not know |
-| **Knowledge ownership** | Enterprise may want to add organization-specific knowledge |
+| Setting | Value | Reason |
+|---------|-------|--------|
+| **External sources** | Disabled | Prevent hallucination of non-verified capabilities |
+| **Web search** | `false` | User provides all workflow details |
+| **Tenant graph** | `false` | Not needed for reasoning-focused agent |
+
+> **Note**: Agent Architect is primarily a reasoning agent that extracts workflow specifications from user conversations. Pre-indexed knowledge is less relevant than for general Q&A agents. All system references should come from user confirmation.
 
 ---
 
-## Knowledge Update Policy
+## Knowledge Update Triggers
 
-| Update Trigger | Action |
-|----------------|--------|
+| Trigger | Action |
+|---------|--------|
 | Copilot Studio feature release | Update relevant topic specifications |
 | New blueprint schema | Update `prompts/blueprint-schema.md` |
 | New evaluation criteria | Update `evaluations/` |
@@ -75,28 +70,9 @@ Enterprise systems knowledge is NOT included because:
 
 ---
 
-## Common Failure Modes
+## Version History
 
-| Failure Mode | Root Cause | Prevention |
-|--------------|----------|------------|
-| Agent cites non-existent features | Knowledge not updated | Version-date all knowledge |
-| Agent recommends wrong component | Example misaligned with current version | Cross-reference with official docs |
-| Agent does not know enterprise system | System not in knowledge base | Explicit "I do not know" responses |
-| Knowledge base too large | No scope limits | Separate topic-specific knowledge |
-
----
-
-## Recommended Defaults
-
-```yaml
-knowledge:
-  sources:
-    - system_prompt
-    - topic_specifications
-    - blueprint_schemas
-    - example_workflows
-  external_sources_enabled: false
-  knowledge_versioning: true
-  last_updated: "2026-05-22"
-  update_cycle_days: 90
-```
+| Version | Date | Change |
+|---------|------|--------|
+| 1.1.0 | 2026-05-24 | Reformat with result-first configuration items |
+| 1.0.0 | 2026-05-23 | Initial version |

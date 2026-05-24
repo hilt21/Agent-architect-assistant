@@ -2,97 +2,115 @@
 
 ## Purpose
 
-Configure the conversation topics that define the agent's interaction patterns, including the variables used across topics and the lifecycle flow between topics.
+Configure conversation topics, variables, and lifecycle flow between topics. Topics define the agent's interaction patterns and maintain state across conversation turns.
 
 ---
 
 ## Variable System Overview
 
-Agent Architect uses a **hierarchical variable system** with three tiers:
-
-| Tier | Scope | Lifetime | Examples |
-|------|-------|----------|----------|
-| **System Variables** | Auto-available | Read-only | `System.User.DisplayName`, `Conversation.Id` |
-| **Global Variables** | Cross-topic | Session | `/Global.business_goal`, `/Global.actors` |
-| **Topic Variables** | Per-topic | Topic-level | `/Topic.wd_complexity_score`, `/Topic.gr_risk_level` |
+| Tier | Scope | Lifetime | Reference Syntax | Examples |
+|------|-------|----------|-------------------|----------|
+| **System** | Auto-available | Read-only | `/System.VariableName` | `System.User.DisplayName`, `Conversation.Id` |
+| **Global** | Cross-topic | Session | `/Global.VariableName` | `business_goal`, `actors`, `risk_level` |
+| **Topic** | Per-topic | Topic-level | `/Topic.VariableName` | `wd_complexity_score`, `gr_risk_level` |
 
 ### Variable Reference Syntax
 
-In Instructions, reference variables using `/`:
-- **Global**: `/Global.VariableName` — cross-topic shared state
-- **Topic**: `/Topic.VariableName` — topic-specific state
-- **System**: `/System.VariableName` — read-only system data
+| Syntax | Use When |
+|--------|----------|
+| `/Global.VariableName` | Cross-topic shared state (set once, use everywhere) |
+| `/Topic.VariableName` | Topic-specific state (reset on topic entry) |
+| `/System.VariableName` | Read-only system data (auto-populated) |
+
+---
+
+## System Variables (Auto-Available, Read-Only)
+
+Configure these: **N/A** — provided automatically by Microsoft Copilot Studio.
+
+| Variable | Type | Description |
+|---------|------|-------------|
+| `/System.Conversation.Id` | string | Unique conversation identifier |
+| `/System.Conversation.InTestMode` | boolean | Whether in test canvas |
+| `/System.Bot.Id` | string | Agent's unique identifier |
+| `/System.Bot.Name` | string | Agent's display name |
+| `/System.Bot.EnvironmentId` | string | Environment identifier |
+| `/System.User.DisplayName` | string | User's display name |
+| `/System.User.Id` | string | User's unique identifier |
+| `/System.Activity.Input` | string | User's most recent message |
+| `/System.Activity.Channel` | string | Channel name (web, Teams, etc.) |
+| `/System.Now` | datetime | Current timestamp |
 
 ---
 
 ## Global Variables (Cross-Topic Shared State)
 
-These variables are shared across all topics and maintain session continuity:
+Configure in **Instructions Card** or during workflow discovery.
 
 ### Core Workflow Variables
 
-| Variable | Type | Purpose | Validation |
-|----------|------|---------|------------|
-| `/Global.business_goal` | string | High-level workflow objective | minLength: 10, maxLength: 500 |
-| `/Global.workflow_type` | enum | Flow pattern classification | `linear\|branching\|parallel\|cyclic` |
-| `/Global.actors` | array | All participants in the workflow | minItems: 1 |
-| `/Global.systems` | array | Enterprise systems of record | minItems: 0 |
-| `/Global.trigger_source` | string | What initiates the workflow | minLength: 5 |
-| `/Global.complexity_score` | number | Overall complexity (5-25) | min: 5, max: 25 |
-| `/Global.current_topic` | enum | Active topic identifier | `workflow-discovery\|governance-review\|blueprint-generation\|implementation-recommendation` |
+| Variable | Type | Default | Validation | Purpose |
+|---------|------|---------|------------|---------|
+| `/Global.business_goal` | string | — | minLength: 10, maxLength: 500 | High-level workflow objective |
+| `/Global.workflow_type` | enum | `linear` | `linear\|branching\|parallel\|cyclic` | Flow pattern classification |
+| `/Global.actors` | array | `[]` | minItems: 1 | All participants in the workflow |
+| `/Global.systems` | array | `[]` | minItems: 0 | Enterprise systems of record |
+| `/Global.trigger_source` | string | — | minLength: 5 | What initiates the workflow |
+| `/Global.complexity_score` | number | `5` | min: 5, max: 25 | Overall complexity (sum of 5 dimensions) |
+| `/Global.current_topic` | enum | `workflow-discovery` | `workflow-discovery\|governance-review\|blueprint-generation\|implementation-recommendation` | Active topic identifier |
 
 ### Workflow Discovery Output Variables
 
-| Variable | Type | Purpose | Validation |
-|----------|------|---------|------------|
-| `/Global.wd_business_goal_description` | string | Detailed objective description | minLength: 20, maxLength: 1000 |
-| `/Global.wd_trigger_frequency` | enum | How often workflow is triggered | `hourly\|daily\|weekly\|monthly\|ad-hoc` |
-| `/Global.wd_success_criteria` | array | Success metrics with targets | maxItems: 10 |
-| `/Global.wd_current_pain_points` | array | Current workflow pain points | optional, maxItems: 10 |
-| `/Global.wd_workflow_maturity` | enum | Current automation level | `manual\|partial\|automated` |
+| Variable | Type | Validation | Purpose |
+|---------|------|------------|---------|
+| `/Global.wd_business_goal_description` | string | minLength: 20, maxLength: 1000 | Detailed objective description |
+| `/Global.wd_trigger_frequency` | enum | `hourly\|daily\|weekly\|monthly\|ad-hoc` | How often workflow is triggered |
+| `/Global.wd_success_criteria` | array | maxItems: 10 | Success metrics with targets |
+| `/Global.wd_current_pain_points` | array | optional, maxItems: 10 | Current workflow pain points |
+| `/Global.wd_workflow_maturity` | enum | `manual\|partial\|automated` | Current automation level |
 
 ### Governance Review Output Variables
 
-| Variable | Type | Purpose | Validation |
-|----------|------|---------|------------|
-| `/Global.gr_risk_level` | enum | Overall risk classification | `low\|medium\|high\|critical` |
-| `/Global.gr_governance_triggers` | array | Active governance concerns | maxItems: 15 |
-| `/Global.gr_approval_required` | boolean | Whether approval is needed | default: false |
-| `/Global.gr_approval_threshold_amount` | number | Amount triggering approval | min: 0 |
-| `/Global.gr_audit_trail_required` | boolean | Whether audit logging needed | default: false |
-| `/Global.gr_regulatory_framework` | enum | Applicable regulations | `none\|gdpr\|hipaa\|sox\|fedramp\|industry_specific` |
+| Variable | Type | Default | Validation | Purpose |
+|---------|------|---------|------------|---------|
+| `/Global.gr_risk_level` | enum | `low` | `low\|medium\|high\|critical` | Overall risk classification |
+| `/Global.gr_governance_triggers` | array | `[]` | maxItems: 15 | Active governance concerns |
+| `/Global.gr_approval_required` | boolean | `false` | — | Whether approval is needed |
+| `/Global.gr_approval_threshold_amount` | number | `0` | min: 0 | Amount triggering approval |
+| `/Global.gr_audit_trail_required` | boolean | `false` | — | Whether audit logging needed |
+| `/Global.gr_regulatory_framework` | enum | `none` | `none\|gdpr\|hipaa\|sox\|fedramp\|industry_specific` | Applicable regulations |
 
 ### Blueprint Generation Output Variables
 
-| Variable | Type | Purpose | Validation |
-|----------|------|---------|------------|
-| `/Global.bg_blueprint_version` | string | Semantic version of blueprint | format: x.y.z |
-| `/Global.bg_blueprint_status` | enum | Current blueprint state | `draft\|review\|confirmed\|archived` |
-| `/Global.bg_recommended_components` | array | Copilot Studio components | maxItems: 50 |
+| Variable | Type | Validation | Purpose |
+|---------|------|------------|---------|
+| `/Global.bg_blueprint_version` | string | format: x.y.z | Semantic version of blueprint |
+| `/Global.bg_blueprint_status` | enum | `draft\|review\|confirmed\|archived` | Current blueprint state |
+| `/Global.bg_recommended_components` | array | maxItems: 50 | Copilot Studio components |
 
 ### Implementation Recommendation Output Variables
 
-| Variable | Type | Purpose | Validation |
-|----------|------|---------|------------|
-| `/Global.ir_implementation_phases` | array | Ordered implementation stages | maxItems: 10 |
-| `/Global.ir_prerequisites` | array | Required conditions before start | maxItems: 20 |
-| `/Global.ir_success_metrics` | array | How to measure success | maxItems: 10 |
+| Variable | Type | Validation | Purpose |
+|---------|------|------------|---------|
+| `/Global.ir_implementation_phases` | array | maxItems: 10 | Ordered implementation stages |
+| `/Global.ir_prerequisites` | array | maxItems: 20 | Required conditions before start |
+| `/Global.ir_success_metrics` | array | maxItems: 10 | How to measure success |
 
 ---
 
 ## Topic Variables (Per-Topic State)
 
-Topic variables are scoped to their respective topic and are not shared.
+Scoped to their respective topic. Reset when topic becomes inactive.
 
-### Topic: Workflow Discovery
+### Topic: workflow-discovery
 
-| Variable | Type | Purpose | Reference |
-|---------|------|---------|-----------|
-| `/Topic.wd_actor_count` | number | Number of workflow participants | min: 1, max: 50 |
-| `/Topic.wd_system_count` | number | Number of systems involved | min: 0, max: 20 |
-| `/Topic.wd_actor_details` | array | Detailed actor objects | Schema: see Actor Details |
-| `/Topic.wd_system_details` | array | Detailed system objects | Schema: see System Details |
-| `/Topic.wd_completion_status` | enum | Discovery stage completion | `incomplete\|partial\|complete` |
+| Variable | Type | Validation | Purpose |
+|---------|------|------------|---------|
+| `/Topic.wd_actor_count` | number | min: 1, max: 50 | Number of workflow participants |
+| `/Topic.wd_system_count` | number | min: 0, max: 20 | Number of systems involved |
+| `/Topic.wd_actor_details` | array | Schema below | Detailed actor objects |
+| `/Topic.wd_system_details` | array | Schema below | Detailed system objects |
+| `/Topic.wd_completion_status` | enum | `incomplete\|partial\|complete` | Discovery stage completion |
 
 #### Actor Details Schema
 
@@ -120,16 +138,16 @@ wd_system_details:
     api_availability: enum         # full | limited | none
 ```
 
-### Topic: Governance Review
+### Topic: governance-review
 
-| Variable | Type | Purpose | Reference |
-|---------|------|---------|-----------|
-| `/Topic.gr_risk_factors` | array | Identified risk factors | maxItems: 15 |
-| `/Topic.gr_compliance_obligations` | array | Applicable compliance requirements | maxItems: 10 |
-| `/Topic.gr_approval_matrix` | array | Approval stages and thresholds | Schema: see Approval Matrix |
-| `/Topic.gr_escalation_path` | string | Description of escalation flow | minLength: 10 |
-| `/Topic.gr_documentation_required` | array | Required documentation types | optional |
-| `/Topic.gr_data_retention_days` | number | Days to retain data | min: 30, max: 2555 |
+| Variable | Type | Validation | Purpose |
+|---------|------|------------|---------|
+| `/Topic.gr_risk_factors` | array | maxItems: 15 | Identified risk factors |
+| `/Topic.gr_compliance_obligations` | array | maxItems: 10 | Applicable compliance requirements |
+| `/Topic.gr_approval_matrix` | array | Schema below | Approval stages and thresholds |
+| `/Topic.gr_escalation_path` | string | minLength: 10 | Description of escalation flow |
+| `/Topic.gr_documentation_required` | array | optional | Required documentation types |
+| `/Topic.gr_data_retention_days` | number | min: 30, max: 2555 | Days to retain data |
 
 #### Governance Trigger Schema
 
@@ -154,14 +172,14 @@ gr_approval_matrix:
     delegation_allowed: boolean
 ```
 
-### Topic: Blueprint Generation
+### Topic: blueprint-generation
 
-| Variable | Type | Purpose | Reference |
-|---------|------|---------|-----------|
-| `/Topic.bg_component_count` | number | Number of recommended components | min: 1, max: 50 |
-| `/Topic.bg_implementation_order` | array | Ordered component list | ordered |
-| `/Topic.bg_component_dependencies` | object | Component dependency map | key-value |
-| `/Topic.bg_blueprint_yaml` | string | Generated YAML content | valid YAML |
+| Variable | Type | Validation | Purpose |
+|---------|------|------------|---------|
+| `/Topic.bg_component_count` | number | min: 1, max: 50 | Number of recommended components |
+| `/Topic.bg_implementation_order` | array | ordered | Ordered component list |
+| `/Topic.bg_component_dependencies` | object | key-value | Component dependency map |
+| `/Topic.bg_blueprint_yaml` | string | valid YAML | Generated YAML content |
 
 #### Component Schema
 
@@ -176,14 +194,14 @@ bg_recommended_components:
     estimated_effort_hours: number
 ```
 
-### Topic: Implementation Recommendation
+### Topic: implementation-recommendation
 
-| Variable | Type | Purpose | Reference |
-|---------|------|---------|-----------|
-| `/Topic.ir_component_guidance` | array | Per-component setup instructions | maxItems: 50 |
-| `/Topic.ir_risk_mitigations` | array | Risk reduction strategies | maxItems: 15 |
-| `/Topic.ir_estimated_duration` | string | ISO 8601 duration format | e.g., "P2W" for 2 weeks |
-| `/Topic.ir_required_resources` | object | Skills, systems, budget needed | Schema: see Resources |
+| Variable | Type | Validation | Purpose |
+|---------|------|------------|---------|
+| `/Topic.ir_component_guidance` | array | maxItems: 50 | Per-component setup instructions |
+| `/Topic.ir_risk_mitigations` | array | maxItems: 15 | Risk reduction strategies |
+| `/Topic.ir_estimated_duration` | string | ISO 8601 duration | e.g., "P2W" for 2 weeks |
+| `/Topic.ir_required_resources` | object | Schema below | Skills, systems, budget needed |
 
 #### Implementation Phase Schema
 
@@ -211,104 +229,6 @@ ir_required_resources:
 
 ---
 
-## System Variables (Auto-Available)
-
-These are read-only variables automatically provided by Microsoft Copilot Studio:
-
-| Variable | Type | Description |
-|---------|------|-------------|
-| `/System.Conversation.Id` | string | Unique conversation identifier |
-| `/System.Conversation.InTestMode` | boolean | Whether in test canvas |
-| `/System.Bot.Id` | string | Agent's unique identifier |
-| `/System.Bot.Name` | string | Agent's display name |
-| `/System.Bot.EnvironmentId` | string | Environment identifier |
-| `/System.User.DisplayName` | string | User's display name |
-| `/System.User.Id` | string | User's unique identifier |
-| `/System.Activity.Input` | string | User's most recent message |
-| `/System.Activity.Channel` | string | Channel name (web, Teams, etc.) |
-| `/System.Now` | datetime | Current timestamp |
-
----
-
-## Power Fx Expressions
-
-Power Fx expressions can combine variables for conditional logic and calculations.
-
-### Workflow Discovery Expressions
-
-```yaml
-# Complexity score calculation
-/complexity_score = /Global.wd_actor_count + /Global.wd_system_count + decision_points + approval_levels + exception_paths
-
-# Workflow type auto-detection
-/workflow_type = If(
-  /Global.wd_trigger_frequency = "ad-hoc" And /Global.wd_workflow_maturity = "manual",
-  "linear",
-  If(branching_required = true, "branching", "linear")
-)
-```
-
-### Governance Review Expressions
-
-```yaml
-# Risk level determination
-/gr_risk_level = If(
-  "restricted" In /Topic.gr_system_data_classifications,
-  "critical",
-  If(/Global.gr_approval_required = true And /Global.gr_approval_threshold_amount > 10000,
-    "high",
-    If(/Global.gr_approval_required = true, "medium", "low")
-  )
-)
-
-# Approval matrix requirement
-/gr_approval_required = Or(
-  /Global.gr_approval_threshold_amount > 0,
-  "PII" In /Topic.gr_governance_triggers[*].data_type,
-  "financial" In /Topic.gr_governance_triggers[*].data_type
-)
-```
-
-### Blueprint Generation Expressions
-
-```yaml
-# Component count limit based on complexity
-/bg_component_count = If(
-  /Global.complexity_score <= 10,
-  Min(CalculatedComponents, 10),
-  If(/Global.complexity_score <= 17,
-    Min(CalculatedComponents, 25),
-    Min(CalculatedComponents, 50)
-  )
-)
-
-# Blueprint version increment
-/bg_blueprint_version = Concatenate(
-  Major, ".",
-  Minor, ".",
-  Patch + 1
-)
-```
-
-### Implementation Recommendation Expressions
-
-```yaml
-# Phase count based on complexity
-/ir_phase_count = If(
-  /Global.complexity_score <= 10, 2,  # Simple: Foundation + Core Flow
-  If(/Global.complexity_score <= 17, 3, 5)  # Moderate: + Integrations, Complex: + Governance + Polish
-)
-
-# Duration estimation
-/ir_estimated_duration = Concatenate(
-  "P",
-  /Global.complexity_score * 3,  # 3 days per complexity point
-  "D"
-)
-```
-
----
-
 ## Topic Registry
 
 | Topic | Purpose | Priority | States | Entry Variables |
@@ -318,95 +238,98 @@ Power Fx expressions can combine variables for conditional logic and calculation
 | `blueprint-generation` | Produce YAML blueprint | 3 | 5 | `risk_level`, `governance_triggers`, `approval_matrix` |
 | `implementation-recommendation` | Recommend next steps | 4 | 4 | `blueprint_version` |
 
-### Topic Activation Rules
+### Topic Activation Flow
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│ Session Start                                               │
-└─────────────────────────────────────────────────────────────┘
-                           │
-                           ▼
-┌─────────────────────────────────────────────────────────────┐
-│ workflow-discovery                                          │
-│ REQUIRES: None                                              │
-│ COLLECTS: /Global.business_goal, /Global.actors,          │
-│           /Global.systems, /Global.workflow_type,          │
-│           /Topic.wd_completion_status                       │
-│ EXITS TO: governance-review (when /Topic.wd_completion_     │
-│           status = "complete")                             │
-└─────────────────────────────────────────────────────────────┘
-                           │
-                           ▼
-┌─────────────────────────────────────────────────────────────┐
-│ governance-review                                           │
-│ REQUIRES: /Global.business_goal, /Global.actors,           │
-│           /Global.systems, /Global.workflow_type            │
-│ ASSESSES: /Global.gr_risk_level, /Global.gr_governance_    │
-│           triggers, /Global.gr_approval_required           │
-│ EXITS TO: blueprint-generation (when risk assessment       │
-│           complete)                                         │
-└─────────────────────────────────────────────────────────────┘
-                           │
-                           ▼
-┌─────────────────────────────────────────────────────────────┐
-│ blueprint-generation                                        │
-│ REQUIRES: /Global.gr_risk_level, /Global.gr_governance_    │
-│           triggers, /Global.gr_approval_matrix             │
-│ GENERATES: /Global.bg_blueprint_version,                   │
-│            /Global.bg_recommended_components               │
-│ VALIDATES: Blueprint schema completeness                    │
-│ EXITS TO: implementation-recommendation (when blueprint    │
-│           confirmed)                                        │
-└─────────────────────────────────────────────────────────────┘
-                           │
-                           ▼
-┌─────────────────────────────────────────────────────────────┐
-│ implementation-recommendation                               │
-│ REQUIRES: /Global.bg_blueprint_version                      │
-│ GENERATES: /Global.ir_implementation_phases,               │
-│            /Global.ir_prerequisites, /Global.ir_success_    │
-│            metrics                                         │
-│ EXITS TO: Session End                                      │
-└─────────────────────────────────────────────────────────────┘
+Session Start
+    │
+    ▼
+workflow-discovery
+    │ Collects: business_goal, actors, systems, workflow_type
+    │ Exits to: governance-review when /Topic.wd_completion_status = "complete"
+    │
+    ▼
+governance-review
+    │ Assesses: risk_level, governance_triggers, approval_required
+    │ Exits to: blueprint-generation when risk assessment complete
+    │
+    ▼
+blueprint-generation
+    │ Generates: blueprint_version, recommended_components
+    │ Validates: Blueprint schema completeness
+    │ Exits to: implementation-recommendation when blueprint confirmed
+    │
+    ▼
+implementation-recommendation
+    │ Generates: implementation_phases, prerequisites, success_metrics
+    │
+    ▼
+Session End
+```
+
+#### Prompt Grouping (By Workflow Stage)
+
+Suggested prompts should be grouped to align with the 4-stage workflow lifecycle. Each group corresponds to a topic and serves a specific purpose:
+
+| Group | Topic | When Shown | Purpose |
+|-------|-------|------------|---------|
+| **Workflow Discovery** | `workflow-discovery` | Session start | Entry point for new workflows |
+| **Governance & Risk** | `governance-review` | Mid-session | Risk assessment triggers |
+| **Blueprint Generation** | `blueprint-generation` | After discovery | YAML blueprint requests |
+| **Implementation** | `implementation-recommendation` | Post-blueprint | Next-step planning |
+
+> **Note**: Prompt grouping by workflow stage is for internal agent behavior design. The actual suggested prompts configured in the Overview page (Teams/Microsoft 365) are conversation starters shown on the welcome page, not stage triggers.
+
+---
+
+## Power Fx Expressions
+
+Use Power Fx for conditional logic and calculations.
+
+### Complexity Score Calculation
+
+```yaml
+/complexity_score = /Global.wd_actor_count + /Global.wd_system_count + decision_points + approval_levels + exception_paths
+```
+
+### Risk Level Determination
+
+```yaml
+/gr_risk_level = If(
+  "restricted" In /Topic.gr_system_data_classifications,
+  "critical",
+  If(/Global.gr_approval_required = true And /Global.gr_approval_threshold_amount > 10000,
+    "high",
+    If(/Global.gr_approval_required = true, "medium", "low")
+  )
+)
+```
+
+### Component Count Limit Based on Complexity
+
+```yaml
+/bg_component_count = If(
+  /Global.complexity_score <= 10, Min(CalculatedComponents, 10),
+  If(/Global.complexity_score <= 17, Min(CalculatedComponents, 25),
+    Min(CalculatedComponents, 50)
+  )
+)
 ```
 
 ---
 
-## Variable Flow Diagram
+## Topic Limits
 
-```
-WORKFLOW DISCOVERY                    GOVERNANCE REVIEW
-─────────────────────────────────    ─────────────────────────────────
-/Topic.wd_actor_count ──────────────► /Global.actors (consolidated)
-/Topic.wd_system_count ─────────────► /Global.systems (consolidated)
-/Topic.wd_completion_status ───────► /Global.current_topic = "governance-review"
-/Topic.wd_complexity_score ─────────► /Global.complexity_score
-
-GOVERNANCE REVIEW                     BLUEPRINT GENERATION
-─────────────────────────────────    ─────────────────────────────────
-/Global.gr_risk_level ───────────────► /Global.gr_risk_level
-/Global.gr_governance_triggers ──────► /Global.gr_governance_triggers
-/Global.gr_approval_required ────────► /Global.gr_approval_required
-/Global.gr_approval_matrix ─────────► /Global.gr_approval_matrix
-
-BLUEPRINT GENERATION                  IMPLEMENTATION RECOMMENDATION
-─────────────────────────────────    ─────────────────────────────────
-/Global.bg_blueprint_version ───────► /Global.bg_blueprint_version
-/Global.bg_recommended_components ──► /Global.bg_recommended_components
-/Topic.bg_component_count ──────────► /Global.ir_prerequisites (derived)
-```
-
----
-
-## Topic Limit
-
-Microsoft Copilot Studio supports a maximum of **1,000 topics** per agent. Agent Architect uses exactly **4 custom topics** plus system topics.
+| Limit | Value | Notes |
+|-------|-------|-------|
+| **Max topics per agent** | `1,000` | Agent Architect uses 4 custom topics |
+| **Max topic activations** | `10` | Per session, configurable |
 
 ---
 
 ## Variable Definition Standards
 
-Every variable in topics MUST have:
+Every variable MUST have:
 
 | Field | Required | Description |
 |-------|----------|-------------|
@@ -416,54 +339,6 @@ Every variable in topics MUST have:
 | **Validation** | Yes | Rules for acceptable values |
 | **Enterprise Metadata** | Yes | Classification, retention, sensitivity |
 
-### Built-in Variables (Original Set)
-
-| Variable | Type | Purpose |
-|---------|------|---------|
-| `business_goal` | string | Workflow objective |
-| `workflow_type` | enum | Linear, branching, parallel, cyclic |
-| `actors` | array | People involved in workflow |
-| `systems` | array | Enterprise systems of record |
-| `trigger_source` | string | What initiates the workflow |
-| `approval_threshold` | number | Amount requiring approval |
-| `risk_level` | enum | low, medium, high, critical |
-| `governance_triggers` | array | Active governance concerns |
-| `blueprint_version` | string | Current blueprint version |
-
----
-
-## Why This Matters
-
-Variables enable:
-1. **Context continuity** — Data persists across conversation turns
-2. **Stage gates** — Variables control topic transitions
-3. **Conditional logic** — Power Fx expressions route based on values
-4. **Schema validation** — Output completeness enforced
-5. **Blueprint generation** — Variables populate YAML templates
-
----
-
-## Topic Design Principles
-
-| Principle | Implementation |
-|-----------|----------------|
-| **Single responsibility** | Each topic has one clear purpose |
-| **Complete states** | All states have defined transitions |
-| **Explicit triggers** | Every transition has named trigger conditions |
-| **Named outputs** | Each topic outputs to a specific schema |
-| **Variable validation** | Required variables enforced before topic exit |
-
----
-
-## Enterprise Considerations
-
-| Consideration | Implication |
-|---------------|-------------|
-| **Variable versioning** | Changes require regression testing |
-| **Data classification** | Variables containing PII require special handling |
-| **Audit requirements** | Variable changes should be logged for governance-sensitive workflows |
-| **Session persistence** | Long-running sessions may need variable timeout handling |
-
 ---
 
 ## Common Failure Modes
@@ -472,8 +347,8 @@ Variables enable:
 |--------------|-----------|------------|
 | Dead-end state | Missing variable validation | Define exit criteria for all states |
 | Infinite loop | No complexity score update | Update complexity score at each stage |
-| Wrong topic activation | Missing Global variable context | Ensure Global variables are set before topic transition |
-| Incomplete blueprint | Missing required variables | Validate all required fields before blueprint generation |
+| Wrong topic activation | Missing Global variable context | Ensure Global variables set before transition |
+| Incomplete blueprint | Missing required variables | Validate all required fields before generation |
 | Premature governance | Variables not yet set | Use stage gates to enforce order |
 
 ---
@@ -503,57 +378,18 @@ topics:
     - ir_prerequisites
     - ir_success_metrics
 
-  topic_variables:
-    workflow-discovery:
-      - wd_actor_count
-      - wd_system_count
-      - wd_actor_details
-      - wd_system_details
-      - wd_completion_status
-      - wd_trigger_frequency
-      - wd_success_criteria
-      - wd_current_pain_points
-      - wd_workflow_maturity
-    governance-review:
-      - gr_risk_factors
-      - gr_compliance_obligations
-      - gr_approval_matrix
-      - gr_escalation_path
-      - gr_documentation_required
-      - gr_data_retention_days
-    blueprint-generation:
-      - bg_component_count
-      - bg_implementation_order
-      - bg_component_dependencies
-      - bg_blueprint_yaml
-    implementation-recommendation:
-      - ir_component_guidance
-      - ir_risk_mitigations
-      - ir_estimated_duration
-      - ir_required_resources
-
   exit_conditions:
     workflow-discovery:
-      required_variables:
-        - business_goal
-        - actors
-        - systems
-        - workflow_type
+      required_variables: [business_goal, actors, systems, workflow_type]
       completion_status: "complete"
     governance-review:
-      required_variables:
-        - risk_level
-        - governance_triggers
+      required_variables: [risk_level, governance_triggers]
       risk_assessment_complete: true
     blueprint-generation:
-      required_variables:
-        - blueprint_version
-        - recommended_components
+      required_variables: [blueprint_version, recommended_components]
       schema_validation: true
     implementation-recommendation:
-      required_variables:
-        - implementation_phases
-        - success_metrics
+      required_variables: [implementation_phases, success_metrics]
 
   max_topic_activations: 10
   escalation_available: true
@@ -566,6 +402,6 @@ topics:
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.1.0 | 2026-05-24 | Reformat with result-first configuration items, clear type indicators |
 | 1.2.0 | 2026-05-23 | Expanded with Global/Topic variable hierarchy, Power Fx expressions, and variable flow diagrams |
-| 1.1.0 | 2026-05-23 | Updated to reflect real Copilot Studio Agent Overview page structure |
 | 1.0.0 | 2026-05-23 | Initial version with basic variable definitions |

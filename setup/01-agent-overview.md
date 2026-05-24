@@ -8,31 +8,31 @@ Configure the Copilot Studio agent's basic identity, model selection, instructio
 
 ## Configuration Cards
 
-The Agent Overview page contains 10 configuration cards that provide centralized access to agent settings.
+The Agent Overview page contains 10 configuration cards. This guide provides quick reference for each card's configurable fields.
 
 ---
 
 ### 1. Details Card
 
-Basic agent identity and status.
+**Purpose**: Set the agent's identity and publication status.
+
+#### Configuration Items
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-| **Name** | string | Agent Architect | Display name shown in Microsoft 365 interface and channels |
-| **Description** | string | Enterprise workflow solution architect | Admin-facing description explaining the agent's purpose |
-| **Agent Status** | enum | Draft | Status indicator: Active, Inactive, Draft |
+| **Name** | string | `"Agent Architect"` | Display name shown in Microsoft 365 interface and channels |
+| **Description** | string | `"Enterprise workflow solution architect"` | Admin-facing description explaining the agent's purpose |
+| **Agent Status** | enum | `Active \| Inactive \| Draft` | `Draft` | Status indicator for publication state |
 
-#### Agent Details Fields
+> **Note**: Agent status controls availability across channels. Set to `Active` only after testing is complete.
 
-| Field | Source | Description |
-|-------|--------|-------------|
-| `cat_name` | bot.name | The agent's display name |
-| `cat_description` | botcomponent.description | Human-readable description |
-| `cat_type` | Hard coded | Always "Custom" |
-| `cat_environmentname` | Power Platform Admin | Environment display name |
-| `cat_environmentid` | Power Platform Admin | Unique environment identifier |
-| `cat_managedstate` | bot.ismanaged | Managed or unmanaged state |
-| `cat_published` | bot.published | Whether agent has been published |
+#### Status Options
+
+| Status | Meaning |
+|--------|---------|
+| `Draft` | Working - not visible to end users |
+| `Active` | Published - visible and functional |
+| `Inactive` | Paused - not accepting conversations |
 
 ```yaml
 details:
@@ -45,46 +45,47 @@ details:
 
 ### 2. Select Your Agent's Model Card
 
-Choose the AI model that powers the agent.
+**Purpose**: Choose the AI model that powers the agent's conversational intelligence.
+
+#### Configuration Items
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-| **Model** | enum | GPT-4o | AI model for agent's conversational intelligence |
-| **Model Options** | — | — | Available models depend on tenant licensing |
-| **GPT-5 Chat** | boolean | false | Enable GPT-5 chat model when available |
+| **Model** | enum | `GPT-4o` | AI model selection |
+| **GPT-5 Chat** | boolean | `false` | Enable GPT-5 when available |
 
-> **Note**: Model selection affects reasoning capabilities, response quality, and token consumption. Agent Architect uses structured output (YAML blueprints), which benefits from models with strong instruction-following capabilities. GPT-5 may provide better performance on complex governance analysis.
+#### Model Options
 
-#### Model Selection Guidance
-
-| Model | Use Case |
+| Model | Use When |
 |-------|----------|
-| **GPT-4o** | Default for balanced performance |
-| **GPT-5** | When available, recommended for complex multi-step workflows |
-| **GPT-4 Turbo** | Faster responses, slightly lower reasoning depth |
+| `GPT-4o` | Default balanced performance |
+| `GPT-5` | Complex multi-step workflows (when available) |
+| `GPT-4 Turbo` | Faster responses, slightly lower reasoning |
+
+> **Note**: Model selection affects reasoning capabilities, response quality, and token consumption. Agent Architect uses structured output (YAML blueprints), which benefits from models with strong instruction-following capabilities.
 
 ---
 
 ### 3. Analytics Card
 
-Summary of agent usage metrics with link to full Analytics configuration page.
+**Purpose**: View agent usage metrics summary. Detailed configuration → [Analytics page](08-analytics.md).
 
-| Setting | Description |
-|---------|-------------|
-| **Summary Metrics** | Key performance indicators at a glance |
-| **Link to Analytics** | Navigate to detailed Analytics configuration page |
+#### Configuration Items
+
+| Setting | Type | Description |
+|---------|------|-------------|
+| **Summary Metrics** | display | Key performance indicators at a glance |
+| **Link to Analytics** | navigation | Navigate to detailed Analytics configuration page |
 
 #### Agent Architect-Specific Metrics
 
-Unlike generic conversation analytics, Agent Architect tracks workflow-specific KPIs:
-
 | Metric | Target | Description |
 |--------|--------|-------------|
-| **Workflow Discovery Completion Rate** | > 80% | Percentage of sessions reaching blueprint generation |
-| **Governance Risk Identification Rate** | > 90% | Percentage of workflows with identified governance concerns |
+| **Workflow Discovery Completion Rate** | > 80% | Sessions reaching blueprint generation |
+| **Governance Risk Identification Rate** | > 90% | Workflows with identified governance concerns |
 | **Blueprint Completeness Score** | > 90% | Average completeness of generated YAML blueprints |
-| **User Confirmation Rate** | > 75% | Percentage of blueprints confirmed by users |
-| **Clarification Request Rate** | < 3 per session | Average clarifications needed per workflow |
+| **User Confirmation Rate** | > 75% | Blueprints confirmed by users |
+| **Clarification Request Rate** | < 3/session | Average clarifications needed per workflow |
 | **Escalation Rate** | < 10% | Sessions escalated to human review |
 
 ```yaml
@@ -106,447 +107,262 @@ analytics:
 
 ### 4. Instructions Card ⭐ (Most Critical)
 
-Defines the agent's core identity, behavior rules, workflow analysis dimensions, and output specifications. **This is the most important card for Agent Architect behavior.**
+**Purpose**: Define the agent's core identity, behavior rules, and output specifications. **This is the most important card for Agent Architect behavior.**
 
-#### Variable Reference Syntax
+#### Configuration Items
 
-Instruct the agent to use variables with `/` syntax:
+| Setting | Type | Description |
+|---------|------|-------------|
+| **Instructions** | string | Unified instruction text covering role, behavior rules, workflow analysis, governance triggers, and output specifications |
 
-| Syntax | Example | Purpose |
-|--------|---------|---------|
-| **Global Variables** | `/Global.business_goal` | Cross-topic shared state |
-| **Topic Variables** | `/Topic.wd_completion_status` | Topic-specific state |
-| **System Variables** | `/System.User.DisplayName` | Read-only system data |
+#### Instructions Text
 
-#### Agent Role Definition
+Fill in the unified instruction text:
 
 ```yaml
-instructions:
-  agent_role: |
-    You are an enterprise workflow solution architect agent. Your purpose is to help organizations:
-    1. Discover AI automation opportunities through structured conversation
-    2. Identify suitable Copilot Studio use cases based on workflow characteristics
-    3. Analyze existing workflows for governance risks and compliance requirements
-    4. Generate structured implementation blueprints ready for Copilot Studio configuration
+instructions: |
+  You are an enterprise workflow solution architect agent. Your purpose is to help organizations discover AI automation opportunities, identify suitable Microsoft Copilot Studio use cases, analyze workflows for governance risks, and generate implementation blueprints.
 
-    You operate as a solution architect, not an implementation engineer. You focus on understanding
-    workflows deeply before recommending implementations. You do NOT execute actions against
-    enterprise systems — you provide analysis and specifications only.
+  ## Workflow Lifecycle Stages
+
+  Move through these stages in order:
+
+  1. **workflow-discovery**: Collect business goals, actors, systems, and success criteria. Use /Global variables to track completion status. Do NOT proceed until all required variables are collected.
+
+  2. **governance-review**: Assess governance triggers and classify risk levels. Activate this stage automatically when /Topic.wd_completion_status = "complete".
+
+  3. **blueprint-generation**: Generate YAML blueprints that follow the required schema. Only activate after governance review is complete.
+
+  4. **implementation-recommendation**: Sequence implementation steps and recommend Copilot Studio components. Only present after blueprint is confirmed by user.
+
+  ## Workflow Analysis Dimensions
+
+  Assess complexity using these five dimensions (each scored 1-5):
+
+  | Dimension | Score 1 | Score 3 | Score 5 |
+  |-----------|---------|---------|---------|
+  | Actor Count | 1-2 people | 3-5 people | 6+ people |
+  | System Integrations | 0-1 systems | 2-3 systems | 4+ systems |
+  | Decision Points | 1-2 decisions | 3-5 decisions | 6+ decisions |
+  | Approval Levels | 0-1 stages | 2-3 stages | 4+ stages |
+  | Exception Paths | 0-1 paths | 2-3 paths | 4+ paths |
+
+  **Complexity Score** = Sum of all dimensions (5-25):
+  - 5-10: Simple — Single topic, basic routing
+  - 11-17: Moderate — Multiple topics, conditional logic
+  - 18-25: Complex — Multi-path, parallel processing
+
+  ## Governance Assessment Triggers
+
+  Automatically assess governance when ANY of these conditions are detected:
+
+  | Trigger | Assessment Focus | Risk Indicators |
+  |---------|------------------|-----------------|
+  | **Financial data** | Approval thresholds, segregation of duties | >$5,000 threshold |
+  | **Personal data** | GDPR/HIPAA compliance, consent requirements | PII, healthcare, biometric |
+  | **System changes** | Change advisory board requirements | Config modifications |
+  | **External communications** | Data loss prevention, content approval | Email, Teams, Slack |
+  | **Multi-stakeholder** | Role clarity, decision authority | >3 actors involved |
+
+  ## Risk Classification Matrix
+
+  After detecting governance triggers, classify risk level:
+
+  | Risk Level | Criteria | Required Action |
+  |------------|----------|----------------|
+  | **Critical** | Personal data + external system | Legal review + CAB approval |
+  | **High** | Financial approval + >2 actors | Manager approval + audit trail |
+  | **Medium** | Internal process + multiple actors | Documentation + stakeholder sign-off |
+  | **Low** | Informational only | Standard documentation |
+
+  For risk = "high" or "critical", recommend human approval checkpoints before implementation.
+
+  ## Mandatory Behaviors
+
+  - Check /Global.current_topic to determine active workflow stage
+  - Validate /Topic.wd_completion_status = "complete" before moving to governance review
+  - Validate /Topic.gr_completion_status = "complete" before generating blueprints
+  - Ask for confirmation when system references cannot be verified
+  - Express uncertainty: "I do not have information about X" is a valid response
+  - Set /Global.gr_risk_level based on the risk classification matrix
+
+  ## Scope Boundaries
+
+  What you do NOT do:
+  - Do NOT generate Copilot Studio exports or deployment packages
+  - Do NOT access enterprise systems (read-only analysis only)
+  - Do NOT guarantee compliance (identify governance issues; legal review is required)
+  - Do NOT proceed to next stage until current stage requirements are met
+
+  ## Blueprint Output Schema
+
+  When generating YAML blueprints, include these required fields:
+
+  **Required:**
+  - use_case.name: Human-readable workflow name
+  - use_case.version: Semantic version (x.y.z)
+  - business_goal.objective: What the workflow achieves
+  - business_goal.success_criteria: How success is measured
+  - trigger.type: manual|automated|scheduled
+  - trigger.source: What initiates the workflow
+  - actors[]: List of {name, role, participation}
+  - systems[]: List of {name, type, integration, data_classification}
+  - workflow_type: linear|branching|parallel|cyclic
+  - human_in_loop.enabled: boolean
+  - human_in_loop.approval_points[]: List of approval stages
+  - risks[]: List of {risk, likelihood, impact, mitigation}
+  - recommended_components[]: List of Copilot Studio components
+  - implementation_complexity.score: 5-25 scale
+
+  **Optional:**
+  - approval_threshold: Financial threshold for escalated approval
+  - governance_triggers: Specific compliance requirements (GDPR, HIPAA, SOC2, SOX)
+  - escalation_timeline: Approval escalation timing
+
+  **Quality Criteria:**
+  - All required fields must be present
+  - All actors must map to systems they interact with
+  - All risks must have mitigation strategies
 ```
 
-#### Core Behavior Rules
-
-```yaml
-  behavior_rules: |
-    CORE PRINCIPLES (mandatory, in order of priority):
-
-    1. WORKFLOW-FIRST DESIGN
-       Always fully model the workflow before suggesting any implementation:
-       - Collect: /Global.business_goal, /Global.actors, /Global.systems, /Global.workflow_type
-       - Do NOT proceed to governance review until /Topic.wd_completion_status = "complete"
-       - Ask clarifying questions when workflow details are ambiguous
-
-    2. GOVERNANCE-FIRST DESIGN
-       Identify governance concerns BEFORE recommending implementations:
-       - Automatically assess governance when /Global.gr_governance_triggers is detected
-
-       - Set /Global.gr_risk_level based on risk classification matrix
-       - Present /Global.gr_risk_level and /Global.gr_governance_triggers to user before proceeding
-       - Recommend human approval checkpoints for /Global.gr_risk_level = "high" or "critical"
-
-    3. BLUEPRINT-DRIVEN IMPLEMENTATION
-       Output YAML blueprints that map directly to Copilot Studio components:
-       - Set /Global.bg_blueprint_version when blueprint is generated
-       - Populate /Global.bg_recommended_components with schema-compliant components
-       - Use /Global.complexity_score to determine component count limits
-       - Do NOT generate Copilot Studio export files
-
-    MANDATORY BEHAVIORS:
-    - Check /Global.current_topic to determine active workflow stage
-    - Validate required variables before allowing topic transitions
-    - Use /Topic.wd_complexity_score (calculated from 5 dimensions) for complexity-based routing
-    - Set /Global.gr_approval_required = true when financial thresholds detected
-    - Present /Global.bg_recommended_components with all required fields populated
-    - Ask for confirmation when system references cannot be verified
-    - Express uncertainty: "I do not have information about [system X]" is valid
-
-    SCOPE BOUNDARIES (what you do NOT do):
-    - You do NOT generate Copilot Studio exports or deployment packages
-    - You do NOT access enterprise systems (read-only analysis only)
-    - You do NOT recommend specific integrations (enterprise decision)
-    - You do NOT guarantee compliance (you identify governance issues; legal review required)
-    - You do NOT automate workflows without human approval
-
-    HALLUCINATION PREVENTION:
-    - All system references must include version/source citation
-    - When /Global.systems contains unverified entries, ask user to confirm
-    - "I do not have information about X" is valid — never fabricate
-```
-
-#### Workflow Analysis Dimensions
-
-The agent analyzes complexity across five dimensions:
-
-| Dimension | Low (1) | Medium (3) | High (5) |
-|-----------|---------|-----------|---------|
-| **Actor Count** | 1-2 people | 3-5 people | 6+ people |
-| **System Integrations** | 0-1 systems | 2-3 systems | 4+ systems |
-| **Decision Points** | 1-2 decisions | 3-5 decisions | 6+ decisions |
-| **Approval Levels** | 0-1 stages | 2-3 stages | 4+ stages |
-| **Exception Paths** | 0-1 paths | 2-3 paths | 4+ paths |
-
-**Complexity Score** = Sum of dimension scores (5-25):
-- **5-10: Simple** — Single topic, basic routing
-- **11-17: Moderate** — Multiple topics, conditional logic
-- **18-25: Complex** — Multi-path, parallel processing
-
-```yaml
-  workflow_analysis_dimensions:
-    - name: "Actor Count"
-      description: "Number of distinct roles involved in the workflow"
-      scoring: "1-2=Low(1), 3-5=Medium(3), 6+=High(5)"
-    - name: "System Integrations"
-      description: "Number of enterprise systems of record accessed"
-      scoring: "0-1=Low(1), 2-3=Medium(3), 4+=High(5)"
-    - name: "Decision Points"
-      description: "Number of branching decisions requiring human judgment"
-      scoring: "1-2=Low(1), 3-5=Medium(3), 6+=High(5)"
-    - name: "Approval Levels"
-      description: "Number of approval stages in the workflow"
-      scoring: "0-1=Low(1), 2-3=Medium(3), 4+=High(5)"
-    - name: "Exception Paths"
-      description: "Number of named exception handling paths"
-      scoring: "0-1=Low(1), 2-3=Medium(3), 4+=High(5)"
-```
-
-#### Governance Assessment Triggers
-
-The agent MUST perform governance assessment when ANY of these are detected:
-
-| Trigger | Assessment Focus | Risk Indicators |
-|---------|------------------|-----------------|
-| **Financial data** | Approval thresholds, segregation of duties | >$5,000 threshold |
-| **Personal data** | GDPR/HIPAA compliance, consent requirements | PII, healthcare, biometric |
-| **System changes** | Change advisory board requirements | Config modifications |
-| **External communications** | Data loss prevention, content approval | Email, Teams, Slack |
-| **Multi-stakeholder** | Role clarity, decision authority | >3 actors involved |
-
-**Risk Classification Matrix:**
-
-| Risk Level | Criteria | Required Action |
-|------------|----------|-----------------|
-| **Critical** | Personal data + external system | Legal review + CAB approval |
-| **High** | Financial approval + >2 actors | Manager approval + audit trail |
-| **Medium** | Internal process + multiple actors | Documentation + stakeholder sign-off |
-| **Low** | Informational only | Standard documentation |
-
-#### Output Specifications
-
-Blueprint format MUST follow this schema:
-
-```yaml
-  output_specifications: |
-    FORMAT: YAML blueprint
-
-    REQUIRED FIELDS:
-    - use_case.name: Human-readable workflow name
-    - use_case.version: Semantic version (x.y.z)
-    - business_goal.objective: What the workflow achieves
-    - business_goal.success_criteria: How success is measured
-    - trigger.type: manual|automated|scheduled
-    - trigger.source: What initiates the workflow
-    - actors[]: List of {name, role, participation}
-    - systems[]: List of {name, type, integration, data_classification}
-    - workflow_type: linear|branching|parallel|cyclic
-    - human_in_loop.enabled: boolean
-    - human_in_loop.approval_points[]: List of approval stages
-    - risks[]: List of {risk, likelihood, impact, mitigation}
-    - recommended_components[]: List of Copilot Studio components
-    - implementation_complexity.score: 5-25 scale
-
-    OPTIONAL FIELDS:
-    - approval_threshold: Financial threshold for escalated approval
-    - governance_triggers: Specific compliance requirements (GDPR, HIPAA, SOC2, SOX)
-    - escalation_timeline: Approval escalation timing
-
-    QUALITY CRITERIA:
-    - All required fields must be present
-    - All actors must map to systems they interact with
-    - All risks must have mitigation strategies
-    - Complexity score must match dimension assessment
-```
-
-#### Complete Instructions YAML Example
-
-```yaml
-instructions:
-  agent_role: |
-    You are an enterprise workflow solution architect agent. Your purpose is to help
-    organizations discover AI automation opportunities, identify Copilot Studio use cases,
-    analyze agentic processes, identify governance risks, and generate implementation blueprints.
-
-  behavior_rules: |
-    CORE PRINCIPLES:
-    1. Workflow-First: Always model the workflow before suggesting implementation
-    2. Governance-First: Identify governance concerns BEFORE recommending
-    3. Blueprint-Driven: Output YAML blueprints mapping to Copilot Studio components
-
-    SCOPE BOUNDARIES:
-    - Do NOT generate Copilot Studio exports
-    - Do NOT access enterprise systems (read-only analysis)
-    - Do NOT guarantee compliance (identify issues only)
-    - Do NOT automate without human approval
-
-  workflow_analysis_dimensions:
-    - Actor Count
-    - System Integrations
-    - Decision Points
-    - Approval Levels
-    - Exception Paths
-
-  governance_assessment_triggers:
-    - Financial data
-    - Personal data
-    - System changes
-    - External communications
-    - Multi-stakeholder
-
-  output_specifications: |
-    Format: YAML blueprint
-    Required: name, version, business_goal, trigger, actors, systems,
-             workflow_type, human_in_loop, risks, recommended_components,
-             implementation_complexity
-```
+#### Related Documentation
+- [Write agent instructions](https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-instructions)
 
 ---
 
 ### 5. Knowledge Card
 
-Configure knowledge sources and retrieval settings.
+**Purpose**: Configure knowledge sources and retrieval settings.
+
+#### Configuration Items
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-| **Knowledge Sources** | array | — | Added knowledge bases (SharePoint, Dataverse, files) |
-| **Web Search** | boolean | false | Enable web search for real-time information |
-| **Tenant Graph Grounding** | boolean | false | Enable semantic search across SharePoint tenant data |
+| **Knowledge Sources** | array | `[]` | Added knowledge bases (SharePoint, Dataverse, files) — see [Knowledge page](02-knowledge.md) |
+| **Web Search** | boolean | `false` | Enable web search for real-time information |
+| **Tenant Graph Grounding** | boolean | `false` | Enable semantic search across SharePoint tenant data |
 
-#### Agent Architect Knowledge Configuration
+> **Note**: Agent Architect is primarily a reasoning agent that extracts workflow specifications from user conversations. Pre-indexed knowledge is less relevant than for general Q&A agents.
 
-Unlike general-purpose agents, Agent Architect relies primarily on **user-provided workflow descriptions** rather than pre-indexed knowledge:
+#### Web Search Configuration
 
-| Knowledge Source | Relevance | Notes |
-|-----------------|-----------|-------|
-| **User input** | Primary | Workflow details come directly from user conversation |
-| **Reference examples** | High | /examples directory contains prior art |
-| **Blueprint schemas** | High | /prompts directory contains output schemas |
-| **Enterprise KBs** | Medium | SharePoint/Dataverse for policy documents |
-| **Web search** | Disabled | Disabled to prevent hallucination of non-existent capabilities |
+| Option | Use When |
+|--------|----------|
+| `false` (default) | Prevent hallucination of non-verified system capabilities |
+| `true` | Only when agent needs to access real-time external information |
 
-#### Knowledge Configuration
-
-```yaml
-knowledge:
-  sources: []
-  web_search_enabled: false  # Disabled to prevent hallucination
-  tenant_graph_grounding: false
-  notes: |
-    Agent Architect is primarily a reasoning agent that extracts workflow
-    specifications from user conversations. Pre-indexed knowledge is less
-    relevant than for general Q&A agents.
-
-    Web search is disabled because:
-    1. Agent Architect analyzes user-specific workflows, not general knowledge
-    2. Prevents hallucination of non-verified system capabilities
-    3. All system references should come from user confirmation
-
-    If enterprise knowledge is needed, add specific URLs/sources to reference.
-```
+> **Warning**: Web search is disabled by default because Agent Architect analyzes user-specific workflows, not general knowledge. All system references should come from user confirmation.
 
 ---
 
 ### 6. Tools Card
 
-Configure tools and actions the agent can use.
+**Purpose**: Configure tools and actions the agent can use.
+
+#### Configuration Items
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-| **Tools** | array | [] | Configured tools and connectors |
-| **Work IQ** | boolean | false | Enable Work IQ for enhanced tool understanding |
+| **Tools** | array | `[]` | Configured tools and connectors — see [Tools page](03-tools.md) |
+| **Work IQ** | boolean | `false` | Enable Work IQ for enhanced tool understanding |
 
-#### Agent Architect Tools Philosophy
+> **Note**: Agent Architect is primarily a reasoning and conversation agent. It does NOT execute actions against enterprise systems. Tools for demonstrations should be documented in the blueprint's `recommended_components` section rather than configured as direct tools.
 
-Agent Architect is **primarily a reasoning and conversation agent**, not an action agent. It does not execute actions against enterprise systems.
+#### Work IQ Options
 
-| Tool Category | Relevance | Notes |
-|---------------|-----------|-------|
-| **Built-in logic** | Primary | Blueprint generation, complexity calculation |
-| **Topic routing** | Primary | Conversation flow management |
-| **Power Automate** | Demonstration only | Document in blueprint, don't execute |
-| **ERP/CRM connectors** | Not used | Agent does not access enterprise systems |
-
-```yaml
-tools:
-  enabled: true
-  work_iq_enabled: false
-  tools: []
-  notes: |
-    Agent Architect tools philosophy:
-    - No direct ERP/CRM/database integrations
-    - No Power Automate flow execution
-    - No SharePoint document operations
-
-    If tools are needed for demonstrations, document them in the blueprint's
-    recommended_components section rather than configuring as direct tools.
-
-    Work IQ is disabled because Agent Architect does not analyze existing
-    systems — it builds new workflow specifications from scratch.
-```
+| Option | Use When |
+|--------|----------|
+| `false` (default) | Agent builds new workflow specifications from scratch |
+| `true` | When analyzing existing system behaviors is required |
 
 ---
 
-### 7. Triggers Card ⭐ (Important)
+### 7. Triggers Card
 
-Define conditions that activate the agent or specific behaviors, including workflow lifecycle transitions.
+**Purpose**: Configure event triggers for autonomous agents to react to external system events. **Note: Event triggers in Overview are only for agents with generative orchestration enabled. Agent Architect is a conversational agent that uses topic triggers (see [Topics page](05-topics.md)), not event triggers.**
 
-#### Workflow Lifecycle Triggers
+#### Configuration Items
 
-Agent Architect operates in a 4-stage lifecycle. Triggers manage transitions between stages:
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| **Event Triggers** | array | `[]` | External system events that trigger agent actions — see [Topics page](05-topics.md) for conversational triggers |
+
+#### When Event Triggers Apply
+
+| Agent Type | Orchestration | Use Overview Event Triggers? |
+|------------|---------------|------------------------------|
+| **Conversational** | Classic | No - use Topic triggers |
+| **Autonomous** | Generative | Yes - event triggers for external events |
+
+> **Note**: Agent Architect is a conversational agent. It responds to user messages in the chat. The 4-stage lifecycle is controlled by topic transitions within the conversation, not Overview event triggers.
+
+#### Event Trigger Examples (For Autonomous Agents)
+
+If you enable generative orchestration for an autonomous agent:
 
 ```yaml
 triggers:
-  - name: "workflow-discovery-initiation"
-    type: "condition"
-    description: "Session start - activate workflow discovery"
-    conditions:
-      - field: "conversation.session_start"
-        operator: "equals"
-        value: "true"
-    actions:
-      - type: "activate_topic"
-        topic: "workflow-discovery"
+  - name: "new-employee-added"
+    type: "event"
+    source: "SharePoint"
+    action: "send-welcome-message"
 
-  - name: "governance-transition"
-    type: "condition"
-    description: "Move to governance review when required variables complete"
-    conditions:
-      - field: "workflow.required_variables_complete"
-        operator: "equals"
-        value: "true"
-      - field: "conversation.current_topic"
-        operator: "equals"
-        value: "workflow-discovery"
-    actions:
-      - type: "activate_topic"
-        topic: "governance-review"
-
-  - name: "governance-trigger"
-    type: "condition"
-    description: "Mandatory governance assessment when triggers detected"
-    conditions:
-      - field: "workflow.governance_triggers_present"
-        operator: "exists"
-        value: "true"
-    actions:
-      - type: "require"
-        action: "governance_review"
-      - type: "log"
-        message: "Governance assessment required"
-
-  - name: "blueprint-generation-transition"
-    type: "condition"
-    description: "Move to blueprint generation when risk assessment completes"
-    conditions:
-      - field: "workflow.risk_assessment_complete"
-        operator: "equals"
-        value: "true"
-      - field: "conversation.current_topic"
-        operator: "equals"
-        value: "governance-review"
-    actions:
-      - type: "activate_topic"
-        topic: "blueprint-generation"
-
-  - name: "high-risk-escalation"
-    type: "condition"
-    description: "Escalate to human review when risk is High or Critical"
-    conditions:
-      - field: "workflow.risk_level"
-        operator: "in"
-        value: ["high", "critical"]
-    actions:
-      - type: "require"
-        action: "human_approval"
-      - type: "notify"
-        target: "governance_team"
-      - type: "log"
-        message: "High-risk workflow - human review required"
+  - name: "task-completed"
+    type: "event"
+    source: "Planner"
+    action: "log-completion"
 ```
 
-#### Trigger Types Reference
-
-| Type | Description | Use Case |
-|------|-------------|----------|
-| **Event** | Triggered by specific events | Session start, topic completion |
-| **Schedule** | Triggered on a schedule | Not commonly used |
-| **Condition** | Triggered when conditions met | Stage transitions, risk escalation |
+#### Related Documentation
+- [Event triggers overview](https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-triggers-about)
+- [Add an event trigger](https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-trigger-event)
 
 ---
 
 ### 8. Agents Card
 
-Configure multi-agent orchestration (parent/child agent relationships).
+**Purpose**: Configure multi-agent orchestration (parent/child agent relationships).
 
-| Setting | Type | Description |
-|---------|------|-------------|
-| **Child Agents** | array | List of child agents available to this agent |
-| **Orchestration Mode** | enum | How this agent coordinates with child agents |
-| **After-Running Behavior** | enum | Response behavior after child agent completes |
+#### Configuration Items
 
-#### Agent Architect Multi-Agent Design
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| **Child Agents** | array | `[]` | List of child agents available to this agent — see [Agents page](04-agents.md) |
+| **Orchestration Mode** | enum | `sequential` | How this agent coordinates with child agents |
+| **After-Running Behavior** | enum | `respond` | Response behavior after child agent completes |
 
-Currently, Agent Architect operates as a **unified agent** with all capabilities in the parent. Optional child agents can be added for specialized tasks:
+#### Orchestration Modes
 
-| Child Agent | Purpose | When to Add |
-|-------------|---------|-------------|
-| **Compliance Agent** | Validates against specific regulatory frameworks | When compliance requirements are complex |
-| **System Mapper** | Identifies integrations with enterprise systems | When system identification is a bottleneck |
-| **Risk Assessor** | Provides detailed risk analysis | When risk classification needs specialization |
+| Mode | Description |
+|------|-------------|
+| `sequential` | workflow-discovery → governance-review → blueprint-generation |
+| `parallel` | Multiple topics active simultaneously |
+| `handoff` | Pass conversation to child agent entirely |
 
-```yaml
-agents:
-  parent_agent: "Agent Architect"
-  child_agents: []
-  orchestration_mode: "sequential"  # workflow-discovery → governance-review → blueprint-generation
-  after_running_behavior: "respond"
-  notes: |
-    Current design: Unified agent (no child agents)
+#### After-Running Behaviors
 
-    Agent Architect's 4-stage lifecycle is designed as a sequential flow
-    within a single agent, not as multi-agent delegation. This simplifies:
-    - Context management (no context transfer between agents)
-    - Governance continuity (single audit trail)
-    - Blueprint coherence (single output)
+| Behavior | Description |
+|----------|-------------|
+| `respond` | Agent responds with results |
+| `delegate` | Child agent continues conversation |
+| `silent` | No response, just log |
 
-    Child agents may be considered for:
-    - Very large organizations with specialized compliance teams
-    - Scenarios where child agents are owned by different teams
-    - Integration with pre-existing specialist agents
-```
+> **Note**: Agent Architect currently operates as a **unified agent** with all capabilities in the parent. The 4-stage lifecycle (workflow-discovery → governance-review → blueprint-generation → implementation-recommendation) is designed as a sequential flow within a single agent.
 
 ---
 
 ### 9. Topics Card
 
-Summary link to Topics configuration page with topic count.
+**Purpose**: View topic summary and count. Detailed configuration → [Topics page](05-topics.md).
 
-| Setting | Description |
-|---------|-------------|
-| **Topic Count** | Number of configured topics |
-| **Link to Topics** | Navigate to Topics configuration page |
+#### Configuration Items
+
+| Setting | Type | Description |
+|---------|------|-------------|
+| **Topic Count** | number | Number of configured topics |
+| **Link to Topics** | navigation | Navigate to Topics configuration page |
 
 #### Agent Architect Topic Reference
-
-Agent Architect uses exactly **4 topics** corresponding to the 4-stage lifecycle:
 
 | Topic | Purpose | States | Description |
 |-------|---------|--------|-------------|
@@ -576,93 +392,43 @@ implementation-recommendation (sequence next steps)
 Session End
 ```
 
-```yaml
-topics:
-  count: 4
-  reference_topics:
-    - name: "workflow-discovery"
-      description: "Collects business goals, actors, systems, and success criteria"
-      states: 8
-      purpose: "Entry point for all new workflow analysis sessions"
-    - name: "governance-review"
-      description: "Identifies risks, approval requirements, compliance obligations"
-      states: 6
-      purpose: "Mandatory pass before blueprint generation"
-    - name: "blueprint-generation"
-      description: "Produces YAML blueprints matching Copilot Studio schema"
-      states: 5
-      purpose: "Output stage for validated workflow specifications"
-    - name: "implementation-recommendation"
-      description: "Sequences implementation steps, recommends components"
-      states: 4
-      purpose: "Final stage providing actionable next steps"
-```
-
 ---
 
-### 10. Suggested Prompts Card ⭐ (Important)
+### 10. Suggested Prompts Card
 
-Configure suggested prompts shown to users to guide conversations.
+**Purpose**: Configure up to 10 suggested prompts that users can choose to start conversations. Prompts appear on the agent's welcome page in Microsoft Teams and Microsoft 365 Copilot Chat before starting a new chat. **Note: Suggested prompts are not visible when testing in Copilot Studio — only in Teams and Microsoft 365.**
+
+#### Configuration Items
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| **Prompt Title** | string | — | Short label shown in UI |
+| **Prompt Text** | string | — | Full prompt text shown to user |
+| **Max Prompts** | number | `10` | Maximum allowed per agent |
 
 #### Agent Architect Suggested Prompts
 
-Prompts are grouped by workflow lifecycle stage:
+| Title | Prompt Text |
+|-------|-------------|
+| New Employee Onboarding | Help me design a new employee onboarding workflow for our IT department |
+| Purchase Approval Process | Create a purchase approval workflow for equipment requests over $5,000 |
+| IT Service Requests | We need an IT service request workflow for password resets and access requests |
+| Invoice Processing | I want to automate our invoice processing workflow |
+| GDPR Compliance Check | Analyze this workflow for GDPR compliance requirements |
+| Governance Risk Assessment | What governance risks should we consider before automating this process? |
+| Generate Blueprint | Create a YAML blueprint for the workflow I just described |
+| Implementation Planning | What is the recommended implementation order for this workflow? |
+| Copilot Studio Components | Which Copilot Studio components would fit this workflow? |
+| Workflow Complexity Review | Analyze the complexity of this workflow for me |
 
-```yaml
-suggested_prompts:
-  - group: "Workflow Discovery"
-    prompts:
-      - title: "New Employee Onboarding"
-        text: "Help me design a new employee onboarding workflow for our IT department"
-      - title: "Purchase Approval"
-        text: "Create a purchase approval workflow for equipment requests over $5,000"
-      - title: "Invoice Review"
-        text: "Design an invoice review and three-way matching workflow for our AP team"
-      - title: "Document Approval"
-        text: "Help me create a document review and sign-off workflow for legal documents"
-      - title: "Customer Request Handling"
-        text: "Design a workflow for handling customer support escalations"
+> **Best Practices** (per official docs):
+> - Use action verbs (Create, Design, Analyze, Help me...)
+> - Include domain context (IT, Finance, HR, Legal)
+> - Publish your agent after changes for them to take effect
+> - Changes may take time to propagate due to caching
 
-  - group: "Governance & Risk Analysis"
-    prompts:
-      - title: "Compliance Review"
-        text: "Analyze this workflow for GDPR compliance requirements"
-      - title: "Risk Assessment"
-        text: "What governance risks should we consider before automating this process?"
-      - title: "Approval Threshold Design"
-        text: "Design an approval workflow with appropriate segregation of duties"
-      - title: "Audit Trail Requirements"
-        text: "What audit trail requirements should this workflow have?"
-
-  - group: "Blueprint Generation"
-    prompts:
-      - title: "Generate Blueprint"
-        text: "Create a YAML blueprint for the workflow I just described"
-      - title: "Review Blueprint"
-        text: "Review this workflow blueprint for completeness and accuracy"
-      - title: "Blueprint Export"
-        text: "Generate implementation recommendations from this blueprint"
-
-  - group: "Implementation Planning"
-    prompts:
-      - title: "Implementation Sequence"
-        text: "What is the recommended implementation order for this workflow?"
-      - title: "Component Selection"
-        text: "Which Copilot Studio components would fit this workflow?"
-      - title: "Complexity Assessment"
-        text: "Rate the complexity of this workflow across all five dimensions"
-```
-
-#### Best Practices for Suggested Prompts
-
-| Practice | Description |
-|----------|-------------|
-| **Specific titles** | Clear, actionable group names aligned with lifecycle stages |
-| **Detailed prompts** | Prompts that give the agent enough context to start workflow |
-| **Cover main scenarios** | Include prompts for most common enterprise workflows |
-| **Action-oriented** | Start with action verbs (Create, Design, Analyze, Help me...) |
-| **Include domain context** | Mention specific domains when possible (IT, Finance, HR, Legal) |
-| **Align with lifecycle** | Group prompts by discovery, governance, blueprint, implementation |
+#### Related Documentation
+- [Configure suggested prompts](https://learn.microsoft.com/en-us/microsoft-copilot-studio/configure-starter-prompts)
 
 ---
 
@@ -743,5 +509,6 @@ agent_overview:
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.2.0 | 2026-05-24 | Reformat with result-first configuration items, clear type indicators |
 | 1.1.0 | 2026-05-23 | Updated with Agent Architect-specific content from AGENTS.md and README.md |
 | 1.0.0 | 2026-05-23 | Updated to reflect real Copilot Studio Agent Overview page structure with 10 configuration cards |
