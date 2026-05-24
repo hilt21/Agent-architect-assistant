@@ -182,3 +182,11 @@ grep -oE 'https://learn\.microsoft\.com/en-us/microsoft-copilot-studio/[^ ]+' DO
 # Verify no placeholder URLs (contains "example" or "TODO")
 grep -iE '(example\.com|TODO|PLACEHOLDER)' DOCUMENTATION_INDEX.md && echo "FOUND INVALID URLs" || echo "All URLs valid"
 ```
+
+---
+
+## Version History
+
+| Version | Date | Change |
+|---------|------|--------|
+| 1.0.0 | 2026-05-24 | Initial index aligned with official Microsoft Copilot Studio documentation structure |
